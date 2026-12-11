@@ -11,7 +11,9 @@ import sys
 
 LINE = "Four billion years pulling your tides, and all I got was a flag, some footprints, and a species that blames me for its bad sleep."
 
-OUTPUT_PATH = "/output/entry.txt"
+# Output path overridable for local testing (MOON_ENTRY_OUTPUT);
+# the graded default stays /output/entry.txt.
+OUTPUT_PATH = os.environ.get("MOON_ENTRY_OUTPUT", "/output/entry.txt")
 
 
 def validate(line: str) -> None:
@@ -26,6 +28,11 @@ def validate(line: str) -> None:
         sys.exit("gate fail: doubled spacing found")
     if line != line.strip():
         sys.exit("gate fail: leading/trailing whitespace")
+    # The gate counts UTF-8 characters, so the line must encode cleanly.
+    try:
+        line.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        sys.exit(f"gate fail: line is not valid UTF-8: {exc}")
 
 
 def main() -> None:
